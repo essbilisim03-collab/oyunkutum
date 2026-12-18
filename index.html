@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -216,3 +217,91 @@ function tasOyna(secim) {
 </body>
 </html>
 
+
+
+
+<div class="kart">
+  <h2>🏎️ Araba Yarışı</h2>
+  <p>Engellerden kaç!</p>
+  <button onclick="oyunAc('araba')">Oyna</button>
+</div>
+
+
+
+
+let arabaAralik;
+let arabaX = 130;
+let engelY = -50;
+let arabaPuan = 0;
+
+function arabaBaslat() {
+  clearInterval(arabaAralik);
+  arabaX = 130;
+  engelY = -50;
+  arabaPuan = 0;
+
+  document.getElementById("oyunAlani").innerHTML = `
+    <h2>🏎️ Araba Yarışı</h2>
+    <p>Sağ ve sol ok tuşlarıyla hareket et!</p>
+    <h3 id="arabaPuan">Puan: 0</h3>
+    <div id="yol" style="
+      width:280px;height:350px;background:#444;
+      margin:auto;position:relative;overflow:hidden;
+      border:5px solid white;border-radius:12px;">
+      <div id="araba" style="
+        position:absolute;bottom:15px;left:130px;
+        font-size:35px;">🏎️</div>
+      <div id="engel" style="
+        position:absolute;top:-50px;left:100px;
+        font-size:35px;">🚙</div>
+    </div>
+    <button onclick="arabaBaslat()">Yeniden Başlat</button>
+    <p id="arabaMesaj"></p>
+  `;
+
+  arabaAralik = setInterval(() => {
+    engelY += 5;
+
+    let engel = document.getElementById("engel");
+    let araba = document.getElementById("araba");
+
+    if (!engel || !araba) {
+      clearInterval(arabaAralik);
+      return;
+    }
+
+    engel.style.top = engelY + "px";
+
+    if (engelY > 350) {
+      engelY = -50;
+      engel.style.left = Math.floor(Math.random()*220) + "px";
+      arabaPuan++;
+      document.getElementById("arabaPuan").innerText =
+        "Puan: " + arabaPuan;
+    }
+
+    if (
+      engelY > 270 &&
+      engelY < 335 &&
+      Math.abs(parseInt(engel.style.left) - arabaX) < 40
+    ) {
+      clearInterval(arabaAralik);
+      document.getElementById("arabaMesaj").innerText =
+        "💥 Oyun bitti! Puanın: " + arabaPuan;
+    }
+  }, 40);
+}
+
+document.addEventListener("keydown", function(e) {
+  if (!document.getElementById("araba")) return;
+
+  if (e.key === "ArrowLeft") arabaX = Math.max(0, arabaX - 20);
+  if (e.key === "ArrowRight") arabaX = Math.min(230, arabaX + 20);
+
+  document.getElementById("araba").style.left = arabaX + "px";
+});
+
+
+if (oyun === "araba") {
+  arabaBaslat();
+}
